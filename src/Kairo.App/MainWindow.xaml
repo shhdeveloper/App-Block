@@ -1,0 +1,667 @@
+<Window x:Class="Kairo.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kairo"
+        Width="1040"
+        Height="680"
+        MinWidth="880"
+        MinHeight="560"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen">
+    <Border x:Name="RootFrame"
+            Background="{StaticResource BgCanvasBrush}"
+            BorderBrush="{StaticResource BorderHairlineBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            ClipToBounds="True">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="228" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Sidebar -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource BgSidebarBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="0,0,1,0">
+                <Grid Margin="16,18,16,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Brand -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,0,0,26" MouseLeftButtonDown="OnTitleBarDrag">
+                        <Border Width="30" Height="30" CornerRadius="9" Background="#161922" BorderBrush="#2C3242" BorderThickness="1">
+                            <Grid>
+                                <Ellipse Width="16" Height="16" Stroke="#7C9BFF" StrokeThickness="2.2" />
+                                <Ellipse Width="4" Height="4" Fill="#F1F3F7" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Kairo"
+                                       FontFamily="{StaticResource DisplayFont}"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="Focus &amp; screen time"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="0,-1,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Navigation -->
+                    <StackPanel Grid.Row="1">
+                        <RadioButton x:Name="NavOverview" Style="{StaticResource NavButton}" IsChecked="True" Checked="OnNavChanged" Tag="overview">
+                            <TextBlock Text="Overview" Margin="4,0,0,0" />
+                        </RadioButton>
+                        <RadioButton x:Name="NavRules" Style="{StaticResource NavButton}" Checked="OnNavChanged" Tag="rules">
+                            <TextBlock Text="App Rules" Margin="4,0,0,0" />
+                        </RadioButton>
+                        <RadioButton x:Name="NavReports" Style="{StaticResource NavButton}" Checked="OnNavChanged" Tag="reports">
+                            <TextBlock Text="Reports" Margin="4,0,0,0" />
+                        </RadioButton>
+                        <RadioButton x:Name="NavChrome" Style="{StaticResource NavButton}" Checked="OnNavChanged" Tag="chrome">
+                            <TextBlock Text="Chrome Sites" Margin="4,0,0,0" />
+                        </RadioButton>
+                        <RadioButton x:Name="NavUnused" Style="{StaticResource NavButton}" Checked="OnNavChanged" Tag="unused">
+                            <TextBlock Text="Unused Apps" Margin="4,0,0,0" />
+                        </RadioButton>
+                        <RadioButton x:Name="NavSettings" Style="{StaticResource NavButton}" Checked="OnNavChanged" Tag="settings">
+                            <TextBlock Text="Settings" Margin="4,0,0,0" />
+                        </RadioButton>
+                    </StackPanel>
+
+                    <!-- Footer Status Card -->
+                    <Border Grid.Row="2"
+                            Background="#14171F"
+                            BorderBrush="{StaticResource BorderHairlineBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{StaticResource SuccessBrush}" />
+                                <TextBlock x:Name="StatusFooterTitle"
+                                           Text="Protection active"
+                                           FontSize="11.5"
+                                           FontWeight="Medium"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           Margin="7,0,0,0" />
+                            </StackPanel>
+                            <TextBlock x:Name="StatusFooterClock"
+                                       Text="Reset in 04:42:10"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,6,0,0" />
+                            <TextBlock x:Name="StatusFooterZone"
+                                       Text="03:00 IRST (UTC+03:30)"
+                                       FontSize="10.5"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Main Content Area -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="46" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Top Chrome Bar -->
+                <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="OnTitleBarDrag" Margin="24,0,12,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="TopDayLabel"
+                                   Text="Iran Day · 2026-12-27"
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextMutedBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Style="{StaticResource ChromeButton}" Content="—" ToolTip="Minimize" Click="OnMinimizeClick" />
+                        <Button Style="{StaticResource ChromeButton}" Content="✕" ToolTip="Hide to tray (keeps running)" Click="OnCloseToTrayClick" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Pages Host -->
+                <ScrollViewer x:Name="MainScrollViewer"
+                              Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              CanContentScroll="False"
+                              Padding="26,2,26,24"
+                              PreviewMouseWheel="OnMainScrollPreviewMouseWheel"
+                              ScrollChanged="OnMainScrollChanged">
+                    <Grid>
+                        <!-- ==================== OVERVIEW PAGE ==================== -->
+                        <StackPanel x:Name="PageOverview" Visibility="Visible">
+                            <Grid Margin="0,0,0,20">
+                                <StackPanel>
+                                    <TextBlock Text="Overview"
+                                               FontFamily="{StaticResource DisplayFont}"
+                                               FontSize="26"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Today's focus window anchored to Iran time (03:00 AM reset)."
+                                               FontSize="13"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Button Style="{StaticResource GhostButton}"
+                                        Content="Test 5s Warning"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Click="OnPreviewWarningClick" />
+                            </Grid>
+
+                            <!-- KPI Row -->
+                            <Grid Margin="0,0,0,20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Screen time today" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="OverviewTotalTime"
+                                                   Text="0m"
+                                                   FontFamily="{StaticResource DisplayFont}"
+                                                   FontSize="28"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   Margin="0,6,0,2" />
+                                        <TextBlock x:Name="OverviewTotalSub" Text="Active foreground time" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Most used app" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="OverviewTopApp"
+                                                   Text="—"
+                                                   FontFamily="{StaticResource DisplayFont}"
+                                                   FontSize="20"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   Margin="0,12,0,6" />
+                                        <TextBlock x:Name="OverviewTopAppSub" Text="No activity yet" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="4" Style="{StaticResource CardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Next daily reset" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="OverviewResetCountdown"
+                                                   Text="00:00:00"
+                                                   FontFamily="{StaticResource DisplayFont}"
+                                                   FontSize="28"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   Margin="0,6,0,2" />
+                                        <TextBlock x:Name="OverviewResetSub" Text="Daily at 03:00 IRST" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Active Rules -->
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="Protected apps" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <Button Style="{StaticResource GhostButton}"
+                                        Content="+ Add app"
+                                        HorizontalAlignment="Right"
+                                        Padding="11,5"
+                                        FontSize="12"
+                                        Click="OnAddRuleClick" />
+                            </Grid>
+                            <StackPanel x:Name="OverviewRulesList" Margin="0,0,0,22" />
+
+                            <!-- Top 5 Today -->
+                            <TextBlock Text="Top apps today" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10" />
+                            <Border Style="{StaticResource CardStyle}" Padding="16">
+                                <StackPanel x:Name="OverviewTopList" />
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ==================== RULES PAGE ==================== -->
+                        <StackPanel x:Name="PageRules" Visibility="Collapsed">
+                            <Grid Margin="0,0,0,20">
+                                <StackPanel>
+                                    <TextBlock Text="App Rules"
+                                               FontFamily="{StaticResource DisplayFont}"
+                                               FontSize="26"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Default loop: use 25 min, wait 5 min, unlock 5 min — repeat until 03:00 AM reset."
+                                               FontSize="13"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Button Style="{StaticResource PrimaryButton}"
+                                        Content="+ Add App"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Click="OnAddRuleClick" />
+                            </Grid>
+
+                            <StackPanel x:Name="RulesListPanel" />
+                        </StackPanel>
+
+                        <!-- ==================== REPORTS PAGE ==================== -->
+                        <StackPanel x:Name="PageReports" Visibility="Collapsed">
+                            <Grid Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="Usage Reports"
+                                               FontFamily="{StaticResource DisplayFont}"
+                                               FontSize="26"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Exact active time per application, grouped by 03:00 AM Iran time days."
+                                               FontSize="13"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Range Filter -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                                <RadioButton x:Name="RangeToday" Style="{StaticResource ChipButton}" Content="Today" IsChecked="True" Checked="OnReportRangeChanged" Tag="Today" />
+                                <RadioButton x:Name="RangeYesterday" Style="{StaticResource ChipButton}" Content="Yesterday" Checked="OnReportRangeChanged" Tag="Yesterday" />
+                                <RadioButton x:Name="Range7Days" Style="{StaticResource ChipButton}" Content="7 Days" Checked="OnReportRangeChanged" Tag="Last7Days" />
+                                <RadioButton x:Name="Range30Days" Style="{StaticResource ChipButton}" Content="30 Days" Checked="OnReportRangeChanged" Tag="Last30Days" />
+                                <RadioButton x:Name="RangeAll" Style="{StaticResource ChipButton}" Content="All Time" Checked="OnReportRangeChanged" Tag="AllTime" />
+                            </StackPanel>
+
+                            <!-- Summary Row -->
+                            <Grid Margin="0,0,0,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Total active time" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="ReportTotalTime" Text="0m" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Daily average" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="ReportDailyAvg" Text="0m" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Tracked apps" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="ReportAppCount" Text="0" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- 7-Day Activity Chart -->
+                            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,18">
+                                <StackPanel>
+                                    <TextBlock Text="Last 7 days" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,14" />
+                                    <Grid x:Name="WeeklyChartGrid" Height="118" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Ranked App Usage -->
+                            <Border Style="{StaticResource CardStyle}" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="Application breakdown" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
+                                    <StackPanel x:Name="ReportAppsList" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ==================== CHROME SITES PAGE ==================== -->
+                        <StackPanel x:Name="PageChrome" Visibility="Collapsed">
+                            <StackPanel Margin="0,0,0,16">
+                                <TextBlock Text="Chrome Sites"
+                                           FontFamily="{StaticResource DisplayFont}"
+                                           FontSize="26"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="General domains only (e.g. youtube.com). Sleep, idle, and locked time are excluded."
+                                           FontSize="13"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,3,0,0" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                                <RadioButton x:Name="ChromeRangeToday" Style="{StaticResource ChipButton}" Content="Today" IsChecked="True" Checked="OnChromeRangeChanged" Tag="Today" />
+                                <RadioButton x:Name="ChromeRangeYesterday" Style="{StaticResource ChipButton}" Content="Yesterday" Checked="OnChromeRangeChanged" Tag="Yesterday" />
+                                <RadioButton x:Name="ChromeRange7Days" Style="{StaticResource ChipButton}" Content="7 Days" Checked="OnChromeRangeChanged" Tag="Last7Days" />
+                                <RadioButton x:Name="ChromeRange30Days" Style="{StaticResource ChipButton}" Content="30 Days" Checked="OnChromeRangeChanged" Tag="Last30Days" />
+                                <RadioButton x:Name="ChromeRangeAll" Style="{StaticResource ChipButton}" Content="All Time" Checked="OnChromeRangeChanged" Tag="AllTime" />
+                            </StackPanel>
+
+                            <Grid Margin="0,0,0,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Total Chrome time" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="ChromeTotalTimeText" Text="0m" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Top site" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="ChromeTopSiteText" Text="—" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{StaticResource AccentBrush}" Margin="0,7,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Unique domains" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="ChromeDomainCountText" Text="0" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Style="{StaticResource CardStyle}" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="Website breakdown" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
+                                    <StackPanel x:Name="ChromeDomainsList" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Privacy note: Kairo discards full URLs, paths, and query parameters immediately — only clean root domains are saved."
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="4,12,0,0" />
+                        </StackPanel>
+
+                        <!-- ==================== UNUSED APPS PAGE ==================== -->
+                        <StackPanel x:Name="PageUnused" Visibility="Collapsed">
+                            <Grid Margin="0,0,0,20">
+                                <StackPanel>
+                                    <TextBlock Text="Unused Apps"
+                                               FontFamily="{StaticResource DisplayFont}"
+                                               FontSize="26"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Installed programs with zero recorded usage in Kairo."
+                                               FontSize="13"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                                <Button Style="{StaticResource GhostButton}"
+                                        Content="Refresh Scan"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Click="OnRefreshUnusedClick" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Unused installed" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="UnusedCountText" Text="0" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Estimated space" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="UnusedSpaceText" Text="0 MB" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Total installed" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="TotalInstalledText" Text="0" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,14">
+                                <TextBox x:Name="UnusedSearchBox"
+                                         Style="{StaticResource InputBox}"
+                                         TextChanged="OnUnusedSearchChanged"
+                                         ToolTip="Search unused installed apps" />
+                                <TextBlock x:Name="UnusedSearchPlaceholder"
+                                           Text="Search unused apps or publishers..."
+                                           FontSize="12.5"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           Margin="13,0,0,0"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False" />
+                            </Grid>
+
+                            <StackPanel x:Name="UnusedAppsList" />
+                        </StackPanel>
+
+                        <!-- ==================== SETTINGS PAGE ==================== -->
+                        <StackPanel x:Name="PageSettings" Visibility="Collapsed">
+                            <TextBlock Text="Settings &amp; Protection"
+                                       FontFamily="{StaticResource DisplayFont}"
+                                       FontSize="26"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="Configure reset schedule, default loop timings, warning toast, and tamper protection."
+                                       FontSize="13"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,3,0,20" />
+
+                            <!-- Strict Mode Card -->
+                            <Border x:Name="StrictModeCard" Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Strict Mode" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                            <TextBlock Text="Lock settings for a set period. You can only add apps or make rules stricter — loosening or removing is blocked until the timer ends."
+                                                       FontSize="12"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <Border x:Name="StrictStatusPill"
+                                                Background="#1F232F"
+                                                CornerRadius="10"
+                                                Padding="10,4"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top">
+                                            <TextBlock x:Name="StrictStatusPillText" Text="Inactive" FontSize="11.5" FontWeight="SemiBold" Foreground="#8D93A5" />
+                                        </Border>
+                                    </Grid>
+
+                                    <Border x:Name="StrictActiveBanner"
+                                            Visibility="Collapsed"
+                                            Background="#2A2215"
+                                            BorderBrush="#4B3B20"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="14,10"
+                                            Margin="0,2,0,12">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="Locked remaining" FontSize="11" Foreground="#C69D59" />
+                                                <TextBlock x:Name="StrictCountdownText"
+                                                           Text="24:00:00"
+                                                           FontFamily="{StaticResource DisplayFont}"
+                                                           FontSize="22"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#E4A84E"
+                                                           Margin="0,1,0,0" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="StrictEndsAtText"
+                                                       Text="Ends —"
+                                                       FontSize="11.5"
+                                                       Foreground="#C69D59"
+                                                       HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,12">
+                                        <Button Style="{StaticResource GhostButton}" Content="1h" Margin="0,0,6,0" Padding="11,6" Click="OnStrictPresetClick" Tag="1" />
+                                        <Button Style="{StaticResource GhostButton}" Content="6h" Margin="0,0,6,0" Padding="11,6" Click="OnStrictPresetClick" Tag="6" />
+                                        <Button Style="{StaticResource GhostButton}" Content="1 day" Margin="0,0,6,0" Padding="11,6" Click="OnStrictPresetClick" Tag="24" />
+                                        <Button Style="{StaticResource GhostButton}" Content="3 days" Margin="0,0,6,0" Padding="11,6" Click="OnStrictPresetClick" Tag="72" />
+                                        <Button Style="{StaticResource GhostButton}" Content="7 days" Margin="0,0,10,0" Padding="11,6" Click="OnStrictPresetClick" Tag="168" />
+                                        <TextBlock Text="Custom hours:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <TextBox x:Name="StrictHoursBox" Style="{StaticResource InputBox}" Text="24" Width="64" />
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="StrictActivateButton"
+                                                Style="{StaticResource PrimaryButton}"
+                                                Content="Enable Strict Mode"
+                                                Click="OnEnableStrictModeClick" />
+                                        <TextBlock x:Name="StrictMessageText"
+                                                   Text=""
+                                                   FontSize="12"
+                                                   Foreground="#E4A84E"
+                                                   VerticalAlignment="Center"
+                                                   Margin="12,0,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Schedule -->
+                            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="Daily reset boundary" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Reset hour (0–23)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <TextBox x:Name="SetResetHourBox" Style="{StaticResource InputBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="UTC offset (min, 210 = IRST)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <TextBox x:Name="SetTzOffsetBox" Style="{StaticResource InputBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="Idle pause threshold (sec)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <TextBox x:Name="SetIdleBox" Style="{StaticResource InputBox}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Default Loop & Warning -->
+                            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="Default loop &amp; pre-block warning" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Daily (min)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <TextBox x:Name="SetDefDailyBox" Style="{StaticResource InputBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Wait (min)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <TextBox x:Name="SetDefWaitBox" Style="{StaticResource InputBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="Grant (min)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <TextBox x:Name="SetDefGrantBox" Style="{StaticResource InputBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="Warn at (min)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <TextBox x:Name="SetDefWarnMinBox" Style="{StaticResource InputBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="8">
+                                            <TextBlock Text="Toast (sec)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <TextBox x:Name="SetDefWarnSecBox" Style="{StaticResource InputBox}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                        <Button Style="{StaticResource GhostButton}" Content="Preview Warning Toast" Click="OnPreviewWarningClick" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Startup & Tamper Protection -->
+                            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="Startup &amp; uninstall protection" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
+                                    <CheckBox x:Name="SetStartupToggle"
+                                              Style="{StaticResource ToggleSwitch}"
+                                              Content="Launch automatically at Windows startup"
+                                              Margin="0,0,0,14" />
+
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Uninstall cooling-off wait (min)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <TextBox x:Name="SetUninstallWaitBox" Style="{StaticResource InputBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Protection PIN (optional)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                            <PasswordBox x:Name="SetPinBox" Style="{StaticResource DarkPasswordBox}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock x:Name="WatchdogStatusText"
+                                               Text="Watchdog status: checking..."
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,0,0,12" />
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource PrimaryButton}" Content="Save Settings" Click="OnSaveSettingsClick" />
+                                        <Button Style="{StaticResource DangerButton}" Content="Protected Uninstall..." Margin="10,0,0,0" Click="OnUninstallClick" />
+                                        <TextBlock x:Name="SaveStatusText"
+                                                   Text=""
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource SuccessBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="12,0,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

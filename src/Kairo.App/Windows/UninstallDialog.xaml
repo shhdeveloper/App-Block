@@ -1,0 +1,104 @@
+<Window x:Class="Kairo.App.Windows.UninstallDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Uninstall Protection — Kairo"
+        Width="440"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        Topmost="True"
+        ResizeMode="NoResize">
+    <Border Margin="14"
+            Background="#13161D"
+            BorderBrush="#2E262A"
+            BorderThickness="1"
+            CornerRadius="18"
+            Padding="26,24">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="32" ShadowDepth="10" Opacity="0.6" Color="#000000" />
+        </Border.Effect>
+        <StackPanel>
+            <Grid>
+                <Border Background="#2B181B" CornerRadius="10" Padding="10,4" HorizontalAlignment="Left">
+                    <TextBlock Text="Protected Removal" FontSize="11.5" FontWeight="SemiBold" Foreground="#E06B74" />
+                </Border>
+                <Button HorizontalAlignment="Right" Style="{StaticResource ChromeButton}" Content="✕" Click="OnCancelClick" />
+            </Grid>
+
+            <TextBlock Text="Uninstall Kairo"
+                       FontFamily="{StaticResource DisplayFont}"
+                       FontSize="24"
+                       FontWeight="SemiBold"
+                       Foreground="#F1F3F7"
+                       Margin="0,14,0,4" />
+            <TextBlock Text="To prevent impulsive bypassing, removal requires completing the cooling-off wait timer and confirming below."
+                       FontSize="12.5"
+                       Foreground="#8D93A5"
+                       TextWrapping="Wrap" />
+
+            <!-- Cooldown Box -->
+            <Border Background="#181B24"
+                    BorderBrush="#262B3A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="16"
+                    Margin="0,18,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="CooldownLabel"
+                               Text="Cooling-off period remaining"
+                               FontSize="12"
+                               Foreground="#8D93A5"
+                               HorizontalAlignment="Center" />
+                    <TextBlock x:Name="CooldownTimerText"
+                               Text="10:00"
+                               FontFamily="{StaticResource DisplayFont}"
+                               FontSize="36"
+                               FontWeight="SemiBold"
+                               Foreground="#E4A84E"
+                               HorizontalAlignment="Center"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- PIN Section -->
+            <StackPanel x:Name="PinSection" Visibility="Collapsed" Margin="0,14,0,0">
+                <TextBlock Text="Protection PIN" FontSize="12" Foreground="#9AA1B4" Margin="0,0,0,6" />
+                <PasswordBox x:Name="PinBox" Style="{StaticResource DarkPasswordBox}" />
+            </StackPanel>
+
+            <!-- Confirmation Phrase -->
+            <StackPanel Margin="0,14,0,0">
+                <TextBlock Text="Type REMOVE KAIRO to confirm" FontSize="12" Foreground="#9AA1B4" Margin="0,0,0,6" />
+                <TextBox x:Name="PhraseBox" Style="{StaticResource InputBox}" TextChanged="OnInputChanged" />
+            </StackPanel>
+
+            <TextBlock x:Name="ErrorText"
+                       Text=""
+                       FontSize="12"
+                       Foreground="#E06B74"
+                       Margin="0,10,0,0"
+                       Visibility="Collapsed"
+                       TextWrapping="Wrap" />
+
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="UninstallButton"
+                        Grid.Column="0"
+                        Style="{StaticResource DangerButton}"
+                        Content="Confirm Uninstall"
+                        IsEnabled="False"
+                        Click="OnUninstallClick" />
+                <Button Grid.Column="2"
+                        Style="{StaticResource GhostButton}"
+                        Content="Keep Kairo"
+                        Click="OnCancelClick" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kairo.App/Kairo.App.csproj" />
+    <Project Path="src/Kairo.Core/Kairo.Core.csproj" />
+    <Project Path="src/Kairo.Watchdog/Kairo.Watchdog.csproj" />
+  </Folder>
+</Solution>

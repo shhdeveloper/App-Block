@@ -1,0 +1,23 @@
+# .NET build artifacts
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+*.tmp
+.vs/
+.vscode/
+.idea/
+
+# Runtime / local data
+*.log
+uninstall.token
+state.json
+settings.json
+usage/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

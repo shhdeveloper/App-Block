@@ -1,0 +1,143 @@
+<Window x:Class="Kairo.App.Windows.BlockOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="App Blocked — Kairo"
+        Width="420"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        Topmost="True"
+        ResizeMode="NoResize">
+    <Border Margin="14"
+            Background="#13161D"
+            BorderBrush="#272C3A"
+            BorderThickness="1"
+            CornerRadius="18"
+            Padding="26,24">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="32" ShadowDepth="10" Opacity="0.6" Color="#000000" />
+        </Border.Effect>
+
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="StatusPill"
+                        Background="#2B181B"
+                        CornerRadius="10"
+                        Padding="10,4"
+                        HorizontalAlignment="Left">
+                    <TextBlock x:Name="StatusLabel"
+                               Text="Blocked for today"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="#E06B74" />
+                </Border>
+                <Button Grid.Column="1"
+                        Style="{StaticResource ChromeButton}"
+                        Content="✕"
+                        Click="OnCloseClick" />
+            </Grid>
+
+            <TextBlock x:Name="AppNameText"
+                       Text="Telegram"
+                       FontFamily="{StaticResource DisplayFont}"
+                       FontSize="26"
+                       FontWeight="SemiBold"
+                       Foreground="#F1F3F7"
+                       Margin="0,16,0,4" />
+
+            <TextBlock x:Name="SubtitleText"
+                       Text="You've used your 25 min daily allowance."
+                       FontSize="13.5"
+                       Foreground="#8D93A5"
+                       TextWrapping="Wrap" />
+
+            <!-- Waiting Panel -->
+            <Border x:Name="WaitingPanel"
+                    Visibility="Collapsed"
+                    Background="#181B24"
+                    BorderBrush="#282E3E"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="18"
+                    Margin="0,18,0,0">
+                <StackPanel>
+                    <TextBlock Text="Cooldown in progress"
+                               FontSize="12"
+                               Foreground="#8D93A5"
+                               HorizontalAlignment="Center" />
+                    <TextBlock x:Name="CountdownText"
+                               Text="05:00"
+                               FontFamily="{StaticResource DisplayFont}"
+                               FontSize="40"
+                               FontWeight="SemiBold"
+                               Foreground="#E4A84E"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,10" />
+                    <Border Height="5" Background="#252A38" CornerRadius="3">
+                        <Border x:Name="WaitProgressBar"
+                                Background="#E4A84E"
+                                CornerRadius="3"
+                                HorizontalAlignment="Left"
+                                Width="0" />
+                    </Border>
+                    <TextBlock x:Name="WaitHintText"
+                               Text="After waiting, you'll get 5 minutes of access."
+                               FontSize="11.5"
+                               Foreground="#72798C"
+                               HorizontalAlignment="Center"
+                               Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Info Row -->
+            <Border Background="#181B24"
+                    CornerRadius="10"
+                    Padding="12,10"
+                    Margin="0,16,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ResetInfoText"
+                               Text="Daily reset at 03:00 IRST"
+                               FontSize="12"
+                               Foreground="#8D93A5" />
+                    <TextBlock x:Name="LoopInfoText"
+                               Grid.Column="1"
+                               Text="Loop #0"
+                               FontSize="12"
+                               Foreground="#7C9BFF"
+                               FontWeight="Medium" />
+                </Grid>
+            </Border>
+
+            <!-- Actions -->
+            <Grid Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="PrimaryActionButton"
+                        Grid.Column="0"
+                        Style="{StaticResource PrimaryButton}"
+                        Content="Wait 5 min for 5 min"
+                        Click="OnPrimaryActionClick" />
+
+                <Button x:Name="SecondaryActionButton"
+                        Grid.Column="2"
+                        Style="{StaticResource GhostButton}"
+                        Content="Close"
+                        Click="OnSecondaryActionClick" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>
